@@ -68,7 +68,7 @@ Deux cases à cocher, tout en haut à droite, modifient l'affichage (elles sont 
 - **ordre chronologique inverse** : les entrées les plus récentes sont en haut
 - **version courte** : seuls les derniers jours du journal sont affichés
 
-Le nombre de jours de la version courte se règle dans le fichier `.gitj` (5 par défaut). Ce sont des jours du journal, pas des jours du calendrier : si vous ne travaillez sur le projet qu'un jour par semaine, une version courte de 5 jours couvre les 5 dernières semaines.
+Le nombre de jours de la version courte se règle dans le fichier `.gitj` (3 par défaut). Ce sont des jours du journal, pas des jours du calendrier : si vous ne travaillez sur le projet qu'un jour par semaine, une version courte de 3 jours couvre les 3 dernières semaines.
 
 ```json
 "numberOfDaysInShortVersion": 3
