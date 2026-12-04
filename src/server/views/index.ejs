@@ -71,6 +71,7 @@
   <div class="no-print" style="color: #ccc; font-size: 0.75rem; font-style: italic">GitJournal v<%= appVersion %></div>
 
   <%- include('_editEntry') %> <%- include('_statsModal') %> <%- include('_issuesWarning') %>
+  <%- include('_searchBar') %>
 </main>
 <script>
   const EDITABLE_FIELDS = <%- JSON.stringify(columns.filter(c => c.field).map(c => c.field)) %>;

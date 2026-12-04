@@ -568,7 +568,17 @@ function createApplicationMenu() {
         { role: "cut", label: "Couper" },
         { role: "copy", label: "Copier" },
         { role: "paste", label: "Coller" },
-        { role: "selectAll", label: "Tout sélectionner" }
+        { role: "selectAll", label: "Tout sélectionner" },
+        { type: "separator" },
+        {
+          label: "Rechercher",
+          accelerator: "CmdOrCtrl+F",
+          click: () => {
+            if (mainWindow) {
+              mainWindow.webContents.send("open-search");
+            }
+          }
+        }
       ]
     },
 

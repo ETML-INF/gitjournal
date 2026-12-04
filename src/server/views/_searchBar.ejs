@@ -1,0 +1,175 @@
+<style>
+  #searchBar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+  #searchBar.active {
+    display: flex;
+  }
+  #searchInput {
+    width: 220px;
+    margin: 0;
+  }
+  #searchCount {
+    color: #666;
+    font-size: 0.8rem;
+    min-width: 3.5em;
+    text-align: center;
+  }
+  #searchClose {
+    cursor: pointer;
+    color: #666;
+    padding: 0 4px;
+  }
+  ::highlight(search-match) {
+    background-color: #fff3a0;
+  }
+  ::highlight(search-current) {
+    background-color: #ff9632;
+  }
+</style>
+
+<div id="searchBar" class="no-print">
+  <input id="searchInput" type="text" placeholder="Rechercher…" autocomplete="off" spellcheck="false" />
+  <span id="searchCount"></span>
+  <span id="searchClose" title="Fermer (Échap)">✕</span>
+</div>
+
+<script>
+  // Recherche de texte dans le journal : toujours vers l'avant, reprend au début une fois
+  // la fin atteinte, insensible à la casse, sur n'importe quelle portion de texte
+  (() => {
+    const bar = document.getElementById("searchBar");
+    const input = document.getElementById("searchInput");
+    const count = document.getElementById("searchCount");
+    const hasHighlights = typeof CSS !== "undefined" && CSS.highlights && typeof Highlight !== "undefined";
+
+    let current = null; // { cell, start } de la correspondance affichée
+
+    function cells() {
+      return Array.from(document.querySelectorAll("#mainContent table td"));
+    }
+
+    // Construit un Range couvrant [start, end[ dans le texte d'un élément (qui peut s'étendre sur plusieurs nœuds texte)
+    function rangeIn(el, start, end) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let pos = 0;
+      let node;
+      let startSet = false;
+      while ((node = walker.nextNode())) {
+        const len = node.nodeValue.length;
+        if (!startSet && start < pos + len) {
+          range.setStart(node, start - pos);
+          startSet = true;
+        }
+        if (startSet && end <= pos + len) {
+          range.setEnd(node, end - pos);
+          return range;
+        }
+        pos += len;
+      }
+      return null;
+    }
+
+    function allMatches(query) {
+      const needle = query.toLocaleLowerCase();
+      const matches = [];
+      cells().forEach((td, cell) => {
+        const text = td.textContent.toLocaleLowerCase();
+        let i = text.indexOf(needle);
+        while (i !== -1) {
+          matches.push({ td, cell, start: i, end: i + needle.length });
+          i = text.indexOf(needle, i + 1);
+        }
+      });
+      return matches;
+    }
+
+    function clearHighlights() {
+      if (!hasHighlights) return;
+      CSS.highlights.delete("search-match");
+      CSS.highlights.delete("search-current");
+    }
+
+    // inclusive : la correspondance courante peut être retenue (frappe dans le champ),
+    // sinon on passe strictement à la suivante (Entrée)
+    function search(inclusive) {
+      const query = input.value;
+      clearHighlights();
+      if (!query) {
+        count.textContent = "";
+        current = null;
+        return;
+      }
+      const matches = allMatches(query);
+      if (matches.length === 0) {
+        count.textContent = "0/0";
+        current = null;
+        return;
+      }
+      let idx = 0;
+      if (current) {
+        const after = matches.findIndex(
+          (m) => m.cell > current.cell || (m.cell === current.cell && (inclusive ? m.start >= current.start : m.start > current.start))
+        );
+        idx = after === -1 ? 0 : after; // fin atteinte : on boucle au début
+      }
+      const m = matches[idx];
+      current = { cell: m.cell, start: m.start };
+      count.textContent = `${idx + 1}/${matches.length}`;
+
+      const ranges = matches.map((x) => rangeIn(x.td, x.start, x.end));
+      if (hasHighlights) {
+        CSS.highlights.set("search-match", new Highlight(...ranges.filter(Boolean)));
+        if (ranges[idx]) CSS.highlights.set("search-current", new Highlight(ranges[idx]));
+      }
+      m.td.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
+    function open() {
+      bar.classList.add("active");
+      input.focus();
+      input.select();
+      if (input.value) search(true);
+    }
+
+    function close() {
+      bar.classList.remove("active");
+      clearHighlights();
+      current = null;
+      count.textContent = "";
+    }
+
+    input.addEventListener("input", () => search(true));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        search(false);
+      } else if (e.key === "Escape") {
+        close();
+      }
+    });
+    document.getElementById("searchClose").onclick = close;
+
+    // Ctrl/Cmd+F : dans Electron, le menu intercepte le raccourci et envoie un message ;
+    // dans un navigateur, on l'attrape directement
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        open();
+      }
+    });
+    window.electronAPI?.onOpenSearch?.(open);
+  })();
+</script>

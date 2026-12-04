@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onProjectChanged: (callback) => {
     ipcRenderer.on('project-changed', callback);
   },
+  onOpenSearch: (callback) => {
+    ipcRenderer.on('open-search', () => callback());
+  },
 
   // Utilitaires
   openExternal: (url) => ipcRenderer.invoke('open-external', url)
