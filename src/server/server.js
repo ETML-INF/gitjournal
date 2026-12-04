@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import expressLayouts from "express-ejs-layouts";
 import crypto from "crypto";
-import { VERSION as APP_VERSION } from "../version.js";
+import { VERSION as APP_VERSION, HELP_URL } from "../version.js";
 import { collectEntries } from "./lib/journal-generator.js";
 import { resolveGithubToken } from "./lib/issue-reader.js";
 import { condenseDescription } from "./lib/description-filter.js";
@@ -204,6 +204,7 @@ app.get(["/", "/jdt"], async (req, res) => {
       projectName: projectName || repo || me,
       me,
       appVersion: APP_VERSION,
+      helpUrl: HELP_URL,
       commitStats
     });
   } catch (e) {

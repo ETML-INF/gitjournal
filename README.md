@@ -4,6 +4,8 @@ Application Electron pour générer un journal de travail à partir des commits 
 
 Le même moteur est disponible en ligne de commande et comme GitHub Action, pour tenir un `journal.md` à jour automatiquement (voir [Journal automatique avec GitHub Actions](#journal-automatique-avec-github-actions)).
 
+L'aide utilisateur est publiée en ligne : <https://etml-inf.github.io/gitjournal/> (source dans [`docs/`](docs/)).
+
 ## Première utilisation
 
 ### 1. Installer les dépendances

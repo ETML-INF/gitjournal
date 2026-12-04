@@ -6,13 +6,17 @@
   >
     i
   </div>
-  <div
+  <a
     id="divHelpButton"
     class="topButton no-print"
-    style="background-color: transparent; border-color: #999; color: #666"
+    href="<%= helpUrl %>"
+    target="_blank"
+    rel="noopener noreferrer"
+    title="Aide en ligne"
+    style="background-color: transparent; border-color: #999; color: #666; text-decoration: none"
   >
     ?
-  </div>
+  </a>
   <header>
     <% if (owner && repo) { %>
     <h1>Journal de travail de <%= me %> dans <%= projectName %></h1>
@@ -66,7 +70,7 @@
   </div>
   <div class="no-print" style="color: #ccc; font-size: 0.75rem; font-style: italic">GitJournal v<%= appVersion %></div>
 
-  <%- include('_editEntry') %> <%- include('_helpModal') %> <%- include('_statsModal') %> <%- include('_issuesWarning') %>
+  <%- include('_editEntry') %> <%- include('_statsModal') %> <%- include('_issuesWarning') %>
 </main>
 <script>
   const EDITABLE_FIELDS = <%- JSON.stringify(columns.filter(c => c.field).map(c => c.field)) %>;
@@ -195,11 +199,13 @@
     }
   };
 
+  // L'aide est en ligne : l'ouvrir dans le navigateur par défaut quand on est dans Electron
   const helpBtn = document.getElementById("divHelpButton");
-  const helpOverlay = document.getElementById("helpOverlay");
-  helpBtn.onclick = () => helpOverlay.classList.add("active");
-  helpOverlay.onclick = (e) => {
-    if (e.target === helpOverlay) helpOverlay.classList.remove("active");
+  helpBtn.onclick = (e) => {
+    if (window.electronAPI) {
+      e.preventDefault();
+      window.electronAPI.openExternal(helpBtn.href);
+    }
   };
 
   const statsBtn = document.getElementById("divStatsButton");
@@ -226,7 +232,6 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       overlay.classList.remove("active");
-      helpOverlay.classList.remove("active");
       statsOverlay.classList.remove("active");
       issuesWarningOverlay?.classList.remove("active");
     }

@@ -16,6 +16,7 @@ import {
   setGithubToken
 } from "./server/lib/settings-manager.js";
 import { loadProject, saveProject, createNewProject } from "./server/lib/gitj-manager.js";
+import { HELP_URL } from "./version.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -582,6 +583,19 @@ function createApplicationMenu() {
         { role: "zoomOut", label: "Zoom arrière" },
         { type: "separator" },
         { role: "togglefullscreen", label: "Plein écran" }
+      ]
+    },
+
+    // Menu Aide (documentation en ligne)
+    {
+      role: "help",
+      label: "Aide",
+      submenu: [
+        {
+          label: "Aide de GitJournal",
+          accelerator: "F1",
+          click: () => shell.openExternal(HELP_URL)
+        }
       ]
     },
 

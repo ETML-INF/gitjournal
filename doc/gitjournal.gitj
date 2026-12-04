@@ -2,6 +2,7 @@
   "projectName": "gitjournal",
   "me": "XCarrel",
   "journalStartDate": "2026-01-01",
+  "includeIssues": true,
   "columns": [
     {
       "label": "Date",
