@@ -247,8 +247,7 @@ src/
 ├── main.js                 # Main process Electron
 ├── cli.js                  # Génération Markdown en ligne de commande (GitHub Action)
 ├── preload.js              # Bridge IPC sécurisé
-├── version.js              # Numéro de version
-├── package.json
+├── version.js              # Version (lue depuis package.json) et URL de l'aide
 ├── assets/                 # Icônes de l'application
 └── server/
     ├── server.js           # Serveur Express interne

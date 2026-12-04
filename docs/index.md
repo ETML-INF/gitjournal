@@ -1,15 +1,20 @@
 ---
-title: Aide
+title: Gitjournal
 ---
 
-GitJournal est un outil qui vous permet de rédiger votre journal de travail.
-Il présente un avantage sur d'autres manières de faire : il peut intégrer automatiquement les commits d'un repo Git.
+Tel le Petit Poucet, vous laissez des traces sur votre passage pendant que vous travaillez.
+
+Gitjournal fait le reste.
+
+Un petit caillou ? c'est le temps que vous avez passé à produire un commit. On le note ainsi [15] dans le nom ou la description du commit.
+
+Une miette de pain ? c'est un commentaire que vous ajoutez dans une des issues de votre projet Github.
 
 ## Sommaire
 
 - [Configuration](configuration.md) : relier le journal à un repo et à vos identités Git
 - [Format des commits](commits.md) : indiquer la durée et le statut d'une tâche dans un commit
-- [Commentaires d'issues](issues.md) : reprendre vos commentaires GitHub dans le journal
+- [Commentaires d&#39;issues](issues.md) : reprendre vos commentaires GitHub dans le journal
 - [Colonnes configurables](colonnes.md) : choisir les colonnes affichées
 
 ## Fichier GitJournal
