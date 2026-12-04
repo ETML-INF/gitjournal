@@ -8,16 +8,22 @@ Gitjournal fait le reste.
 
 Un petit caillou ? c'est le temps que vous avez passé à produire un commit. On le note ainsi [15] dans le nom ou la description du commit.
 
-![](./assets/logcli.png)  
-ou
+![](./assets/logcli.png)
+
+<p class="liaison">ou</p>
+
 ![](./assets/logdesktop.png)
-produisent
+
+<p class="liaison">produisent</p>
+
 ![](./assets/logjournal.png)
 
 Une miette de pain ? c'est un commentaire que vous ajoutez dans une des issues de votre projet Github.
 
 ![](./assets/issuegithub.png)
-produit
+
+<p class="liaison">produit</p>
+
 ![](./assets/issuejournal.png)
 
 ## Sommaire
