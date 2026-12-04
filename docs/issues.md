@@ -20,10 +20,10 @@ Les commentaires suivent le même formalisme que les commits pour la durée et l
 - Seuls les crochets commençant par un chiffre sont reconnus, pour ne pas confondre les métadonnées avec les liens `[texte](url)` ou les cases à cocher `- [x]`.
 - Contrairement aux commits, **tous vos commentaires sont repris**, même sans durée.
 - L'entrée porte le numéro et le titre de l'issue (ex. `#12 Régulation`) ; le bouton à l'extrémité de la ligne ouvre le commentaire sur github.com.
-- Seuls les commentaires dont l'auteur (login GitHub) figure dans `me` ou dans `githubUsers` sont repris. Si votre login GitHub diffère de votre nom Git, ajoutez-le :
+- Seuls les commentaires dont l'auteur (login GitHub) figure dans `me` sont repris. Si votre login GitHub diffère de votre nom Git, ajoutez-le à `me` :
 
   ```json
-  "githubUsers": ["jdalton"]
+  "me": ["Joe Dalton", "jdalton"]
   ```
 
 - Les commentaires ne sont ni modifiables ni excluables dans GitJournal : pour corriger un commentaire, modifiez-le sur GitHub.

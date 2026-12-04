@@ -63,6 +63,19 @@ Pour retrouver un texte dans le journal, utilisez la recherche (`Ctrl-F`) :
 - `Entrée` passe à l'occurrence suivante ; arrivée à la fin du journal, la recherche reprend au début
 - `Échap` ferme la recherche
 
+Deux cases à cocher, tout en haut à droite, modifient l'affichage (elles sont mémorisées d'une ouverture à l'autre) :
+
+- **ordre chronologique inverse** : les entrées les plus récentes sont en haut
+- **version courte** : seuls les derniers jours du journal sont affichés
+
+Le nombre de jours de la version courte se règle dans le fichier `.gitj` (5 par défaut). Ce sont des jours du journal, pas des jours du calendrier : si vous ne travaillez sur le projet qu'un jour par semaine, une version courte de 5 jours couvre les 5 dernières semaines.
+
+```json
+"numberOfDaysInShortVersion": 3
+```
+
+Le « Total du projet » reste calculé sur l'ensemble du journal.
+
 Lorsqu'une entrée du journal a été générée automatiquement, il est possible d'accéder au commit sur github.com au moyen du bouton Git à l'extrémité de la ligne du journal.
 
 ## Publication

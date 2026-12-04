@@ -21,18 +21,3 @@ Vous pouvez aussi les lister dans le champ `me` du fichier `.gitj` :
 GitJournal inclura alors les commits de toutes ces identités.
 
 > Remarque : tous les commits sont pris en considération, indépendamment de la branche sur laquelle ils se trouvent.
-
-## Affichage du journal
-
-En haut à droite du journal, deux cases à cocher modifient l'affichage (elles sont mémorisées d'une ouverture à l'autre) :
-
-- **ordre chronologique inverse** : les entrées les plus récentes sont en haut ;
-- **version courte** : seuls les derniers jours du journal sont affichés.
-
-Le nombre de jours de la version courte se règle dans le fichier `.gitj` (5 par défaut). Ce sont des jours du journal, pas des jours du calendrier : si vous ne travaillez sur le projet qu'un jour par semaine, une version courte de 5 jours couvre les 5 dernières semaines.
-
-```json
-"numberOfDaysInShortVersion": 3
-```
-
-Le « Total du projet » reste calculé sur l'ensemble du journal.
