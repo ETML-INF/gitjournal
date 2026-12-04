@@ -102,6 +102,14 @@ function groupByDay(entries) {
   return groups;
 }
 
+export const DEFAULT_SHORT_VERSION_DAYS = 5;
+
+// Nombre de jours (avec au moins une entrée) affichés dans la version courte du journal
+export function shortVersionDays(project) {
+  const n = Number(project?.numberOfDaysInShortVersion);
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_SHORT_VERSION_DAYS;
+}
+
 function extractColumnValue(entry, column) {
   const raw = entry[column.source];
   if (raw == null) return "";
@@ -205,6 +213,7 @@ app.get(["/", "/jdt"], async (req, res) => {
       me,
       appVersion: APP_VERSION,
       helpUrl: HELP_URL,
+      shortVersionDays: shortVersionDays(currentProject),
       commitStats
     });
   } catch (e) {

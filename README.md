@@ -41,6 +41,7 @@ pnpm start
   "projectName": "Mon Projet",
   "me": ["Prénom Nom", "username"],
   "journalStartDate": "2024-01-01T00:00:00.000Z",
+  "numberOfDaysInShortVersion": 5,
   "columns": [
     { "label": "Date", "source": "date", "format": "date", "field": "date" },
     { "label": "Tâche", "source": "name", "field": "name" },
@@ -59,6 +60,7 @@ pnpm start
 | `projectName` | oui | Nom affiché dans le journal |
 | `me` | oui | Nom d'auteur git, ou liste de noms, pour filtrer vos commits |
 | `journalStartDate` | non | Date de début, format ISO 8601 |
+| `numberOfDaysInShortVersion` | non | Nombre de jours du journal (et non du calendrier) affichés quand la case « version courte » est cochée (défaut : `5`) |
 | `columns` | oui | Colonnes affichées dans le journal |
 | `exceptions` | oui | Entrées manuelles et modifications de commits |
 | `includeIssues` | non | `true` pour ajouter les commentaires d'issues dans l'application (défaut : `false`) |

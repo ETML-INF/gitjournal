@@ -189,6 +189,14 @@ export function validateProject(projectData) {
     }
   }
 
+  // numberOfDaysInShortVersion est optionnel mais doit être un entier positif si présent
+  if ("numberOfDaysInShortVersion" in projectData) {
+    const n = projectData.numberOfDaysInShortVersion;
+    if (!Number.isInteger(n) || n < 1) {
+      throw new Error("Invalid project: numberOfDaysInShortVersion must be a positive integer");
+    }
+  }
+
   if (!Array.isArray(projectData.columns) || projectData.columns.length === 0) {
     throw new Error(
       "Ce fichier .gitj ne définit pas de colonnes (requis depuis v2.2.0).\n" +

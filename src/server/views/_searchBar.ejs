@@ -57,7 +57,8 @@
     let current = null; // { cell, start } de la correspondance affichée
 
     function cells() {
-      return Array.from(document.querySelectorAll("#mainContent table td"));
+      // Les jours masqués par la version courte ne sont pas parcourus
+      return Array.from(document.querySelectorAll("#mainContent table tbody:not([hidden]) td"));
     }
 
     // Construit un Range couvrant [start, end[ dans le texte d'un élément (qui peut s'étendre sur plusieurs nœuds texte)

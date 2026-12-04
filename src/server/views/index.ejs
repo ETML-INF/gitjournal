@@ -1,4 +1,10 @@
 <main id="mainContent">
+  <div id="viewOptions" class="no-print">
+    <label><input type="checkbox" id="chkReverse" /> ordre chronologique inverse</label>
+    <label title="Seulement les <%= shortVersionDays %> dernier(s) jour(s) du journal"
+      ><input type="checkbox" id="chkShort" /> version courte</label
+    >
+  </div>
   <div
     id="divStatsButton"
     class="topButton no-print"
@@ -43,8 +49,8 @@
       </tr>
     </thead>
 
-    <tbody>
-      <% groups.forEach(g => { %>
+    <% groups.forEach(g => { %>
+    <tbody class="dayGroup">
       <% g.commits.forEach(c => { %> <%- include('_commitRow', { c }) %> <% }) %>
       <tr style="background: #fafafa; font-weight: bold">
         <% if (rightSpan > 0) { %>
@@ -54,7 +60,9 @@
         <td colspan="<%= columns.length %>" style="text-align: right"><%= g.label %></td>
         <% } %>
       </tr>
-      <% }) %>
+    </tbody>
+    <% }) %>
+    <tbody>
       <tr style="background: #ccc; font-weight: bold">
         <% if (rightSpan > 0) { %>
         <td colspan="<%= leftSpan %>" style="text-align: right">Total du projet</td>
@@ -73,7 +81,81 @@
   <%- include('_editEntry') %> <%- include('_statsModal') %> <%- include('_issuesWarning') %>
   <%- include('_searchBar') %>
 </main>
+<style>
+  /* Collé en haut de la fenêtre (annule le padding du body), au-dessus des boutons */
+  #viewOptions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: fit-content;
+    margin: -2rem 0 0 auto;
+    font-size: 0.9rem;
+    color: #444;
+  }
+  #viewOptions label {
+    margin: 0;
+    cursor: pointer;
+  }
+  #viewOptions input {
+    width: auto;
+    margin: 0 4px 0 0;
+    vertical-align: middle;
+  }
+</style>
 <script>
+  // Ordre chronologique inverse et version courte : tout se passe côté client sur les groupes
+  // de jours (un <tbody> par jour). Les choix sont mémorisés, car la page se recharge souvent.
+  (() => {
+    const SHORT_DAYS = <%- JSON.stringify(shortVersionDays) %>;
+    const table = document.querySelector("#mainContent table");
+    const groups = Array.from(table.querySelectorAll("tbody.dayGroup")); // ordre chronologique
+    const totalBody = table.querySelector("tbody:not(.dayGroup)");
+    const chkReverse = document.getElementById("chkReverse");
+    const chkShort = document.getElementById("chkShort");
+
+    const load = (key) => {
+      try {
+        return localStorage.getItem(key) === "1";
+      } catch {
+        return false;
+      }
+    };
+    const save = (key, on) => {
+      try {
+        localStorage.setItem(key, on ? "1" : "0");
+      } catch {}
+    };
+
+    function apply() {
+      const reverse = chkReverse.checked;
+      const firstShown = chkShort.checked ? Math.max(0, groups.length - SHORT_DAYS) : 0;
+      groups.forEach((g, i) => {
+        g.hidden = i < firstShown;
+        // Inversion complète : les entrées d'un jour aussi, la ligne du jour passe alors en tête
+        const rows = Array.from(g.rows);
+        const isReversed = g.dataset.reversed === "1";
+        if (isReversed !== reverse) {
+          rows.reverse().forEach((r) => g.appendChild(r));
+          g.dataset.reversed = reverse ? "1" : "0";
+        }
+      });
+      (reverse ? [...groups].reverse() : groups).forEach((g) => table.insertBefore(g, totalBody));
+    }
+
+    chkReverse.checked = load("journal:reverse");
+    chkShort.checked = load("journal:short");
+    chkReverse.onchange = () => {
+      save("journal:reverse", chkReverse.checked);
+      apply();
+    };
+    chkShort.onchange = () => {
+      save("journal:short", chkShort.checked);
+      apply();
+    };
+    apply();
+  })();
+
   const EDITABLE_FIELDS = <%- JSON.stringify(columns.filter(c => c.field).map(c => c.field)) %>;
 
   function getField(name) {
