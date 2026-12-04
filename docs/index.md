@@ -8,7 +8,17 @@ Gitjournal fait le reste.
 
 Un petit caillou ? c'est le temps que vous avez passé à produire un commit. On le note ainsi [15] dans le nom ou la description du commit.
 
+![](./assets/logcli.png)  
+ou
+![](./assets/logdesktop.png)
+produisent
+![](./assets/logjournal.png)
+
 Une miette de pain ? c'est un commentaire que vous ajoutez dans une des issues de votre projet Github.
+
+![](./assets/issuegithub.png)
+produit
+![](./assets/issuejournal.png)
 
 ## Sommaire
 
@@ -39,6 +49,13 @@ Le journal peut entièrement être édité manuellement :
 Toutes les modifications manuelles sont enregistrées automatiquement.
 
 ## Consultation
+
+Pour retrouver un texte dans le journal, utilisez la recherche (`Ctrl-F`) :
+
+- la casse (majuscules/minuscules) n'est pas prise en compte
+- le texte cherché peut se trouver n'importe où (début, milieu ou fin d'un mot)
+- `Entrée` passe à l'occurrence suivante ; arrivée à la fin du journal, la recherche reprend au début
+- `Échap` ferme la recherche
 
 Lorsqu'une entrée du journal a été générée automatiquement, il est possible d'accéder au commit sur github.com au moyen du bouton Git à l'extrémité de la ligne du journal.
 
