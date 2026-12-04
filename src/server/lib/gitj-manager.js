@@ -3,7 +3,7 @@ import path from "path";
 import os from "os";
 
 // Nombre de jours (avec au moins une entrée) affichés dans la version courte du journal
-export const DEFAULT_SHORT_VERSION_DAYS = 5;
+export const DEFAULT_SHORT_VERSION_DAYS = 3;
 
 /**
  * Charge un fichier .gitj et retourne l'objet projet

@@ -3,7 +3,7 @@
   "projectName": "<myProject>",
   "me": "<myGitUserName>",
   "journalStartDate": null,
-  "numberOfDaysInShortVersion": 5,
+  "numberOfDaysInShortVersion": 3,
   "columns": [
     { "label": "Date", "source": "date", "format": "date", "field": "date" },
     { "label": "Tâche", "source": "name", "field": "name" },

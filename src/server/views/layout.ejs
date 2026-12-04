@@ -98,17 +98,22 @@
       }
 
       .topButton {
-        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 28px;
+        width: 28px;
+        border: 2px solid #555;
         border-radius: 50%;
-        height: 25px;
-        width: 25px;
-        padding: 5px;
-        text-align: center;
-        background: radial-gradient(circle, #ccc 0%, #fff 60%);
-        float: right;
+        background: white;
+        color: #333;
+        text-decoration: none;
         cursor: pointer;
-        margin-left: 10px;
         font-weight: bolder;
+      }
+      .topButton:hover {
+        background: #eee;
       }
 
       .addButton {
