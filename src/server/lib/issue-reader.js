@@ -40,14 +40,59 @@ export function explainGithubError(res, repoLabel, hasToken) {
   return `Erreur GitHub ${res.status} lors de la lecture des issues de ${repoLabel}.`;
 }
 
-// Suit l'en-tête Link de l'API REST pour récupérer toutes les pages
-async function fetchAllPages(url, token, repoLabel) {
+function apiHeaders(token) {
   const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "gitjournal"
   };
   if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+/**
+ * Détermine si un dépôt GitHub est public ou privé, et si le token donne accès à son contenu.
+ * GitHub répond 404 aussi bien pour un dépôt privé inaccessible que pour un dépôt inexistant :
+ * dans ce cas, le dépôt est présumé privé.
+ * @returns {Promise<{visibility: "public"|"private"|"unknown", tokenHasAccess: boolean|null, detail: string}>}
+ */
+export async function readRepoVisibility({ owner, repo, token }) {
+  const get = async (withToken) => {
+    try {
+      return await fetch(`${API}/repos/${owner}/${repo}`, { headers: apiHeaders(withToken) });
+    } catch {
+      return null;
+    }
+  };
+
+  let res = await get(token);
+  if (!res) return { visibility: "unknown", tokenHasAccess: null, detail: "Impossible de joindre GitHub." };
+  if (res.ok) {
+    const data = await res.json();
+    return { visibility: data.private ? "private" : "public", tokenHasAccess: token ? true : null, detail: "" };
+  }
+
+  // Token refusé ou sans accès : un essai sans token distingue « public » de « privé »
+  if (token && (res.status === 401 || res.status === 404)) {
+    const why =
+      res.status === 401 ? "Le token est invalide, expiré ou révoqué." : "Le token n'a pas accès à ce dépôt.";
+    const anonymous = await get("");
+    if (anonymous?.ok) {
+      const data = await anonymous.json();
+      return { visibility: data.private ? "private" : "public", tokenHasAccess: false, detail: why };
+    }
+    if (anonymous?.status === 404) return { visibility: "private", tokenHasAccess: false, detail: why };
+    return { visibility: "unknown", tokenHasAccess: false, detail: why };
+  }
+  if (res.status === 404) {
+    return { visibility: "private", tokenHasAccess: null, detail: "Dépôt introuvable sans token : probablement privé." };
+  }
+  return { visibility: "unknown", tokenHasAccess: null, detail: explainGithubError(res, `${owner}/${repo}`, Boolean(token)) };
+}
+
+// Suit l'en-tête Link de l'API REST pour récupérer toutes les pages
+async function fetchAllPages(url, token, repoLabel) {
+  const headers = apiHeaders(token);
 
   const items = [];
   let next = url;

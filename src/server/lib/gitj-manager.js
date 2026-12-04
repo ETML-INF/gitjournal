@@ -2,12 +2,18 @@ import fs from "fs/promises";
 import path from "path";
 import os from "os";
 
+// Nombre de jours (avec au moins une entrée) affichés dans la version courte du journal
+export const DEFAULT_SHORT_VERSION_DAYS = 5;
+
 /**
  * Charge un fichier .gitj et retourne l'objet projet
  * @param {string} filePath - Chemin vers le fichier .gitj
+ * @param {Object} [options]
+ * @param {boolean} [options.persistDefaults=false] - Réécrire le fichier si un attribut obligatoire y a été ajouté
+ *   (l'application, oui ; la CLI, qui ne fait que lire, non)
  * @returns {Promise<Object>} - L'objet projet
  */
-export async function loadProject(filePath) {
+export async function loadProject(filePath, { persistDefaults = false } = {}) {
   const data = await fs.readFile(filePath, "utf-8");
 
   // Vérifier que le fichier n'est pas vide
@@ -17,6 +23,10 @@ export async function loadProject(filePath) {
 
   const project = JSON.parse(data);
 
+  // Attribut toujours présent : créé avec la valeur par défaut s'il manque
+  const missingShortVersionDays = !("numberOfDaysInShortVersion" in project);
+  if (missingShortVersionDays) project.numberOfDaysInShortVersion = DEFAULT_SHORT_VERSION_DAYS;
+
   // Valider la structure
   validateProject(project);
 
@@ -24,6 +34,8 @@ export async function loadProject(filePath) {
   delete project.commits;
   delete project.lastSync;
   delete project.repoUrl;
+
+  if (missingShortVersionDays && persistDefaults) await saveProject(filePath, project);
 
   return project;
 }
@@ -95,6 +107,7 @@ export function createNewProject() {
     projectName: "",
     me: "",
     journalStartDate: null,
+    numberOfDaysInShortVersion: DEFAULT_SHORT_VERSION_DAYS,
     columns: DEFAULT_COLUMNS,
     exceptions: []
   };
@@ -189,12 +202,10 @@ export function validateProject(projectData) {
     }
   }
 
-  // numberOfDaysInShortVersion est optionnel mais doit être un entier positif si présent
-  if ("numberOfDaysInShortVersion" in projectData) {
-    const n = projectData.numberOfDaysInShortVersion;
-    if (!Number.isInteger(n) || n < 1) {
-      throw new Error("Invalid project: numberOfDaysInShortVersion must be a positive integer");
-    }
+  // numberOfDaysInShortVersion est obligatoire (ajouté au chargement s'il manque) : un entier positif
+  const n = projectData.numberOfDaysInShortVersion;
+  if (!Number.isInteger(n) || n < 1) {
+    throw new Error("Invalid project: numberOfDaysInShortVersion must be a positive integer");
   }
 
   if (!Array.isArray(projectData.columns) || projectData.columns.length === 0) {

@@ -158,5 +158,6 @@
       "description": "- Cahier des charges\r\n- Project handbook\r\n- Normes techniques\r\n- Outils à utiliser",
       "duration": 90
     }
-  ]
+  ],
+  "numberOfDaysInShortVersion": 5
 }

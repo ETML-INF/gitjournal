@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "NODE_ENV=development electron .",
-    "test": "node --test src/server/server.test.js src/server/journal.test.js",
+    "test": "node --test src/server/server.test.js src/server/journal.test.js src/server/gitj-manager.test.js src/server/issue-reader.test.js",
     "journal": "node src/cli.js",
     "build": "pnpm test && electron-builder",
     "build:mac": "pnpm test && electron-builder --mac",

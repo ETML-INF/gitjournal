@@ -155,7 +155,7 @@ export function applyExceptions(entries, exceptions = []) {
  * les commentaires d'issues sont tous repris tels quels.
  *
  * @param {Object} opts
- * @param {Object} opts.project - Contenu du .gitj (me, journalStartDate, exceptions, githubUsers)
+ * @param {Object} opts.project - Contenu du .gitj (me, journalStartDate, exceptions)
  * @param {string} opts.repoPath - Dossier du dépôt git local
  * @param {boolean} [opts.includeIssues] - Lire les commentaires d'issues via l'API GitHub
  * @param {string} [opts.token] - Token GitHub (requis pour les dépôts privés)
@@ -196,7 +196,7 @@ export async function collectEntries({ project, repoPath, includeIssues = false,
 
   if (includeIssues && owner && repo) {
     try {
-      const users = [...meAuthors, ...(project.githubUsers || [])].map((u) => u.toLowerCase());
+      const users = meAuthors.map((u) => u.toLowerCase());
       const fetched = await readIssueComments({ owner, repo, token, since: journalStartDate });
       const mine = users.length ? fetched.filter(({ comment }) => users.includes((comment.user?.login || "").toLowerCase())) : fetched;
       stats.issueComments = mine.length;

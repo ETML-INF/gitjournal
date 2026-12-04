@@ -1,6 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert";
 import { parseCompactMeta, groom } from "./lib/commit-parser.js";
+import { applySettings } from "./server.js";
 
 // Helper to create a mock commit object
 function mockCommit(message) {
@@ -214,5 +215,51 @@ describe("groom - edge cases", () => {
     assert.strictEqual(result.author, "testuser");
     assert.strictEqual(result.date, "2025-01-22T10:00:00Z");
     assert.strictEqual(result.url, "https://github.com/test/repo/commit/abc123");
+  });
+});
+
+describe("applySettings", () => {
+  const base = {
+    projectName: "p",
+    me: "joe",
+    journalStartDate: null,
+    columns: [{ label: "Date", source: "date" }],
+    exceptions: [{ id: "x" }]
+  };
+  const input = (over = {}) => ({
+    projectName: " Nouveau ",
+    me: "joe, Joe Dalton",
+    journalStartDate: "2026-02-01",
+    numberOfDaysInShortVersion: "3",
+    includeIssues: true,
+    ...over
+  });
+
+  test("applique les attributs sans toucher aux exceptions ni à l'original", () => {
+    const next = applySettings(base, input());
+    assert.strictEqual(next.projectName, "Nouveau");
+    assert.deepStrictEqual(next.me, ["joe", "Joe Dalton"]);
+    assert.strictEqual(next.journalStartDate, "2026-02-01");
+    assert.strictEqual(next.numberOfDaysInShortVersion, 3);
+    assert.strictEqual(next.includeIssues, true);
+    assert.strictEqual(next.exceptions, base.exceptions);
+    assert.strictEqual(next.columns, base.columns);
+    assert.strictEqual(base.projectName, "p");
+  });
+
+  test("les champs optionnels vides sont retirés", () => {
+    const next = applySettings(
+      { ...base, includeIssues: true },
+      input({ journalStartDate: "", includeIssues: false })
+    );
+    assert.strictEqual(next.journalStartDate, null);
+    assert.ok(!("includeIssues" in next));
+  });
+
+  test("refuse les valeurs invalides", () => {
+    assert.throws(() => applySettings(base, input({ me: " , " })), /obligatoire/);
+    assert.throws(() => applySettings(base, input({ numberOfDaysInShortVersion: "0" })), /entier positif/);
+    assert.throws(() => applySettings(base, input({ numberOfDaysInShortVersion: "" })), /entier positif/);
+    assert.throws(() => applySettings(base, input({ journalStartDate: "pas une date" })), /Date/);
   });
 });

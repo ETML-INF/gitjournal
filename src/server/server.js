@@ -4,9 +4,10 @@ import { fileURLToPath } from "url";
 import expressLayouts from "express-ejs-layouts";
 import crypto from "crypto";
 import { VERSION as APP_VERSION, HELP_URL } from "../version.js";
-import { collectEntries } from "./lib/journal-generator.js";
-import { resolveGithubToken } from "./lib/issue-reader.js";
+import { collectEntries, getRemoteBaseUrl, parseRepoUrl } from "./lib/journal-generator.js";
+import { resolveGithubToken, readRepoVisibility } from "./lib/issue-reader.js";
 import { condenseDescription } from "./lib/description-filter.js";
+import { DEFAULT_SHORT_VERSION_DAYS } from "./lib/gitj-manager.js";
 
 export function normalizeMeInput(me) {
   if (Array.isArray(me)) return me.map((m) => String(m).trim()).filter(Boolean);
@@ -102,7 +103,7 @@ function groupByDay(entries) {
   return groups;
 }
 
-export const DEFAULT_SHORT_VERSION_DAYS = 5;
+export { DEFAULT_SHORT_VERSION_DAYS };
 
 // Nombre de jours (avec au moins une entrée) affichés dans la version courte du journal
 export function shortVersionDays(project) {
@@ -214,7 +215,14 @@ app.get(["/", "/jdt"], async (req, res) => {
       appVersion: APP_VERSION,
       helpUrl: HELP_URL,
       shortVersionDays: shortVersionDays(currentProject),
-      commitStats
+      commitStats,
+      settings: {
+        projectName: currentProject.projectName || "",
+        me: Array.isArray(meRaw) ? meRaw.join(", ") : meRaw || "",
+        journalStartDate: journalStartDate ? String(journalStartDate).slice(0, 10) : "",
+        numberOfDaysInShortVersion: shortVersionDays(currentProject),
+        includeIssues: currentProject.includeIssues === true
+      }
     });
   } catch (e) {
     console.error("Erreur lors du chargement du journal:", e.message);
@@ -301,6 +309,64 @@ app.post("/delete", async (req, res) => {
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
+});
+
+/**
+ * Construit un nouveau projet à partir du projet courant et des attributs saisis dans la fenêtre
+ * des paramètres. Lance une erreur (message affichable) si une valeur est invalide ;
+ * le projet d'origine n'est jamais modifié. Les autres attributs (colonnes, exceptions…) sont conservés tels quels.
+ */
+export function applySettings(project, input) {
+  const next = { ...project };
+
+  next.projectName = String(input.projectName ?? "").trim();
+
+  const me = normalizeMeInput(input.me);
+  if (!me || (Array.isArray(me) && me.length === 0)) throw new Error("Le nom d'utilisateur Git est obligatoire");
+  next.me = me;
+
+  const start = String(input.journalStartDate ?? "").trim();
+  if (start && isNaN(new Date(start))) throw new Error("Date de début invalide");
+  next.journalStartDate = start || null;
+
+  const days = String(input.numberOfDaysInShortVersion ?? "").trim();
+  const n = Number(days);
+  if (!days || !Number.isInteger(n) || n < 1)
+    throw new Error("Le nombre de jours de la version courte doit être un entier positif");
+  next.numberOfDaysInShortVersion = n;
+
+  if (input.includeIssues) next.includeIssues = true;
+  else delete next.includeIssues;
+
+  return next;
+}
+
+// GET état du dépôt GitHub (visibilité, token), lu à l'ouverture de la fenêtre des paramètres
+app.get("/settings/status", async (req, res) => {
+  if (!currentProject) return res.status(400).json({ error: "Aucun projet ouvert" });
+  const token = await githubToken();
+  const { owner, repo } = parseRepoUrl(await getRemoteBaseUrl(currentRepoPath));
+  if (!owner || !repo) {
+    return res.json({ repo: null, hasToken: Boolean(token), visibility: "unknown", tokenHasAccess: null, detail: "" });
+  }
+  const status = await readRepoVisibility({ owner, repo, token });
+  return res.json({ repo: `${owner}/${repo}`, hasToken: Boolean(token), ...status });
+});
+
+// POST modifier les attributs du projet (fenêtre des paramètres)
+app.post("/settings", async (req, res) => {
+  if (!currentProject) return res.status(400).json({ error: "Aucun projet ouvert" });
+  let next;
+  try {
+    next = applySettings(currentProject, req.body || {});
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
+  }
+  // Remplacer le contenu de l'objet pour que main.js, qui partage la référence, voie les changements
+  for (const key of Object.keys(currentProject)) delete currentProject[key];
+  Object.assign(currentProject, next);
+  if (onProjectChangeCallback) onProjectChangeCallback(currentProject);
+  return res.json({ success: true });
 });
 
 function patchExistingException(ex) {

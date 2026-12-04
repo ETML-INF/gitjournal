@@ -57,7 +57,7 @@ async function openProject(filePath) {
     }
 
     // Charger le projet
-    const projectData = await loadProject(filePath);
+    const projectData = await loadProject(filePath, { persistDefaults: true });
 
     // Mémoriser le projet
     currentProjectPath = filePath;
@@ -665,7 +665,7 @@ app.on("ready", async () => {
 
     if (fileToOpen) {
       try {
-        const projectData = await loadProject(fileToOpen);
+        const projectData = await loadProject(fileToOpen, { persistDefaults: true });
         currentProjectPath = fileToOpen;
         currentProjectData = projectData;
         setProjectData(projectData, path.dirname(fileToOpen));
@@ -678,6 +678,12 @@ app.on("ready", async () => {
     // Setup du callback pour les changements de projet
     onProjectChange((updatedProject) => {
       currentProjectData = updatedProject;
+      // Le nom du projet ou de l'utilisateur a pu changer (fenêtre des paramètres)
+      if (mainWindow) {
+        mainWindow.setTitle(
+          `Journal de travail - ${formatMeForTitle(updatedProject.me)} - ${updatedProject.projectName}`
+        );
+      }
       // Auto-save avec debounce pour éviter trop de sauvegardes
       debouncedSave();
     });

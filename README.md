@@ -60,11 +60,10 @@ pnpm start
 | `projectName` | oui | Nom affiché dans le journal |
 | `me` | oui | Nom d'auteur git, ou liste de noms, pour filtrer vos commits |
 | `journalStartDate` | non | Date de début, format ISO 8601 |
-| `numberOfDaysInShortVersion` | non | Nombre de jours du journal (et non du calendrier) affichés quand la case « version courte » est cochée (défaut : `5`) |
+| `numberOfDaysInShortVersion` | oui | Nombre de jours du journal (et non du calendrier) affichés quand la case « version courte » est cochée. S'il manque, l'application l'ajoute au fichier avec la valeur `5` |
 | `columns` | oui | Colonnes affichées dans le journal |
 | `exceptions` | oui | Entrées manuelles et modifications de commits |
 | `includeIssues` | non | `true` pour ajouter les commentaires d'issues dans l'application (défaut : `false`) |
-| `githubUsers` | non | Logins GitHub supplémentaires pour filtrer les commentaires d'issues |
 
 > L'application scanne toutes les branches automatiquement (`git log --all`).
 
@@ -135,7 +134,7 @@ Seuls les crochets commençant par un chiffre sont reconnus dans les commentaire
 
 Contrairement aux commits, **tous les commentaires sont inclus**, même sans durée : le journal sert aussi à retrouver ce qui a été discuté.
 
-Les commentaires sont filtrés par auteur : leur login GitHub doit figurer dans `me` ou dans `githubUsers` (sans `.gitj`, tous les auteurs sont pris en compte).
+Les commentaires sont filtrés par auteur : leur login GitHub doit figurer dans `me` (sans `.gitj`, tous les auteurs sont pris en compte).
 
 Dans l'application, activer `"includeIssues": true` dans le `.gitj`. Le token GitHub se définit dans **Préférences** (token fine-grained avec la permission *Issues : Read-only*) ; à défaut, il est lu dans `GH_TOKEN` / `GITHUB_TOKEN`, puis via `gh auth token` (GitHub CLI). Un dépôt public fonctionne sans token, dans la limite de 60 requêtes par heure.
 

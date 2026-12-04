@@ -1,0 +1,180 @@
+<div class="overlay" id="settingsOverlay">
+  <div class="modal" style="max-width: 560px">
+    <h2>Paramètres du projet</h2>
+    <p id="repoStatus" class="muted" style="margin: 0.5rem">Dépôt GitHub : vérification…</p>
+    <form id="settingsForm">
+      <label>
+        Nom du projet
+        <input type="text" name="projectName" value="<%= settings.projectName %>" />
+      </label>
+      <label>
+        Nom(s) d'utilisateur Git <span class="muted">(séparés par une virgule)</span>
+        <input type="text" name="me" value="<%= settings.me %>" required />
+      </label>
+      <label>
+        Début du journal <span class="muted">(vide : depuis le début)</span>
+        <input type="date" name="journalStartDate" value="<%= settings.journalStartDate %>" />
+      </label>
+      <label>
+        Nombre de jours de la version courte
+        <input type="number" min="1" step="1" name="numberOfDaysInShortVersion" value="<%= settings.numberOfDaysInShortVersion %>" required />
+      </label>
+      <label class="inline">
+        <input type="checkbox" name="includeIssues" <%= settings.includeIssues ? "checked" : "" %> />
+        Inclure les commentaires d'issues GitHub
+      </label>
+      <p id="tokenWarning" class="warning" style="display: none"></p>
+      <p id="settingsError" style="color: #c00; margin: 0.5rem; display: none"></p>
+      <div class="actions">
+        <button type="button" id="settingsCancel">Annuler</button>
+        <button type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+<style>
+  #settingsOverlay .modal {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  #settingsOverlay label.inline input {
+    width: auto;
+    margin-right: 6px;
+  }
+  #settingsOverlay .muted {
+    font-size: 0.8em;
+  }
+  #settingsOverlay .warning {
+    margin: 0 0.5rem 0.5rem;
+    padding: 0.4rem 0.6rem;
+    background: #fff4e0;
+    border-left: 3px solid #e69500;
+    font-size: 0.85em;
+  }
+  #repoStatus .badge-visibility {
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+  }
+  #divSettingsButton svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+  }
+</style>
+<script>
+  (() => {
+    const btn = document.getElementById("divSettingsButton");
+    const overlay = document.getElementById("settingsOverlay");
+    const form = document.getElementById("settingsForm");
+    const error = document.getElementById("settingsError");
+
+    const repoStatus = document.getElementById("repoStatus");
+    const tokenWarning = document.getElementById("tokenWarning");
+    const chkIssues = form.includeIssues;
+    let status = null; // réponse de /settings/status
+
+    const VISIBILITY = {
+      public: ["public", "#2e7d32"],
+      private: ["privé", "#c62828"],
+      unknown: ["indéterminé", "#777"]
+    };
+
+    function escapeHtml(s) {
+      const div = document.createElement("div");
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    function renderStatus() {
+      if (!status) return;
+      if (!status.repo) {
+        repoStatus.textContent = "Dépôt GitHub : aucun (pas de remote « origin » sur github.com).";
+      } else {
+        const [label, color] = VISIBILITY[status.visibility] || VISIBILITY.unknown;
+        repoStatus.innerHTML =
+          `Dépôt GitHub : <strong>${escapeHtml(status.repo)}</strong> ` +
+          `<span class="badge-visibility" style="background: ${color}">${label}</span>` +
+          (status.detail ? `<br />${escapeHtml(status.detail)}` : "");
+      }
+      renderWarning();
+    }
+
+    // Avertissement lié au token, seulement si les issues sont incluses
+    function renderWarning() {
+      let msg = "";
+      if (chkIssues.checked && status) {
+        if (!status.repo) {
+          msg = "Pas de dépôt GitHub associé : aucun commentaire d'issue ne pourra être lu.";
+        } else if (status.hasToken && status.tokenHasAccess === false) {
+          msg = "Le token ne permet pas de lire ce dépôt. Corrigez-le dans les Préférences.";
+        } else if (!status.hasToken && status.visibility === "private") {
+          msg = "Dépôt privé : un token GitHub est nécessaire pour lire les commentaires. Définissez-le dans les Préférences.";
+        } else if (!status.hasToken) {
+          msg = "Aucun token GitHub : limite de 60 requêtes par heure, vite atteinte. Définissez un token dans les Préférences.";
+        }
+      }
+      tokenWarning.textContent = msg;
+      tokenWarning.style.display = msg ? "block" : "none";
+    }
+
+    async function loadStatus() {
+      status = null;
+      repoStatus.textContent = "Dépôt GitHub : vérification…";
+      tokenWarning.style.display = "none";
+      try {
+        const response = await fetch("/settings/status");
+        status = await response.json();
+        if (!response.ok) throw new Error(status.error || "Erreur inconnue");
+        renderStatus();
+      } catch (err) {
+        status = null;
+        repoStatus.textContent = "Dépôt GitHub : vérification impossible (" + err.message + ").";
+      }
+    }
+
+    chkIssues.addEventListener("change", renderWarning);
+
+    const close = () => {
+      overlay.classList.remove("active");
+      form.reset(); // abandon : revenir aux valeurs du fichier
+      error.style.display = "none";
+    };
+
+    btn.onclick = () => {
+      overlay.classList.add("active");
+      loadStatus();
+    };
+    document.getElementById("settingsCancel").onclick = close;
+    overlay.onclick = (e) => {
+      if (e.target === overlay) close();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("active")) close();
+    });
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      data.includeIssues = form.includeIssues.checked;
+      try {
+        const response = await fetch("/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (response.ok) {
+          window.location.reload();
+        } else {
+          const body = await response.json();
+          error.textContent = body.error || "Erreur inconnue";
+          error.style.display = "block";
+        }
+      } catch (err) {
+        error.textContent = err.message;
+        error.style.display = "block";
+      }
+    };
+  })();
+</script>
